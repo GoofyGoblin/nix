@@ -1,0 +1,29 @@
+{
+	description = "Hyprland on Nixos";
+
+	inputs = {
+		nixpkgs.url = "nixpkgs/nixos-unstable";
+		home-manager.url = "github:nix-community/home-manager";
+		home-manager.inputs.nixpkgs.follows = "nixpkgs";
+	};
+	
+	outputs = { nixpkgs, home-manager, ... }: 
+		let
+			system = "x86_64-linux";
+		in 
+		{
+			nixosConfigurations.hyprland-btw = nixpkgs.lib.nixosSystem {
+				inherit system;
+			modules = [
+				./configuration.nix
+				home-manager.nixosModules.home-manager
+				{
+					home-manager.useGlobalPkgs = true;
+					home-manager.useUserPackages = true;
+					home-manager.users.winter = import ./home.nix;
+					home-manager.backupFileExtension = "backup";
+				}
+			];
+		};
+	};
+}
